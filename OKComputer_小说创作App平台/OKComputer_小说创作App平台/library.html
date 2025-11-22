@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>作品库 - StoryCraft</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .serif { font-family: 'Noto Serif SC', serif; }
+        
+        .aurora-bg {
+            background: linear-gradient(-45deg, #f5f7fa, #c3cfe2, #e2e8f0, #cbd5e0);
+            background-size: 400% 400%;
+            animation: aurora 15s ease infinite;
+        }
+        
+        @keyframes aurora {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .book-card {
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .book-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .floating-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 50;
+        }
+        
+        .search-container {
+            position: relative;
+        }
+        
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            z-index: 10;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="aurora-bg min-h-screen">
+    <!-- 顶部导航栏 -->
+    <nav class="bg-white/80 backdrop-blur-md border-b border-gray-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="serif text-2xl font-bold text-gray-800">StoryCraft</a>
+                    <div class="hidden md:block text-sm text-gray-600">作品库</div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="text-gray-600 hover:text-gray-800 transition-colors">写作</a>
+                    <a href="library.html" class="text-amber-600 font-medium">作品库</a>
+                    <a href="settings.html" class="text-gray-600 hover:text-gray-800 transition-colors">设置</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容区域 -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- 页面标题和搜索栏 -->
+        <div class="mb-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                <div>
+                    <h1 class="serif text-3xl font-bold text-gray-800 mb-2">我的作品库</h1>
+                    <p class="text-gray-600">管理和组织你的创作项目</p>
+                </div>
+                <div class="mt-4 md:mt-0">
+                    <button id="createBookBtn" class="px-6 py-3 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors font-medium">
+                        <span class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                            </svg>
+                            创建新作品
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 搜索和筛选 -->
+            <div class="flex flex-col md:flex-row gap-4 mb-6">
+                <div class="search-container flex-1">
+                    <div class="relative">
+                        <input type="text" id="searchInput" placeholder="搜索作品..." 
+                               class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white/80 backdrop-blur-sm">
+                        <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                    <div id="searchResults" class="search-results hidden"></div>
+                </div>
+                
+                <div class="flex gap-2">
+                    <select id="sortSelect" class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white/80 backdrop-blur-sm">
+                        <option value="updated">最近更新</option>
+                        <option value="created">创建时间</option>
+                        <option value="title">标题排序</option>
+                        <option value="words">字数排序</option>
+                    </select>
+                    
+                    <select id="filterSelect" class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white/80 backdrop-blur-sm">
+                        <option value="all">全部作品</option>
+                        <option value="novel">小说</option>
+                        <option value="essay">散文</option>
+                        <option value="poetry">诗歌</option>
+                        <option value="script">剧本</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- 统计概览 -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white/70 backdrop-blur-md rounded-lg p-6 border border-gray-200">
+                <div class="flex items-center">
+                    <div class="p-3 bg-blue-100 rounded-lg">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">总作品数</p>
+                        <p class="text-2xl font-semibold text-gray-800" id="totalBooks">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white/70 backdrop-blur-md rounded-lg p-6 border border-gray-200">
+                <div class="flex items-center">
+                    <div class="p-3 bg-green-100 rounded-lg">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">总字数</p>
+                        <p class="text-2xl font-semibold text-gray-800" id="totalWords">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white/70 backdrop-blur-md rounded-lg p-6 border border-gray-200">
+                <div class="flex items-center">
+                    <div class="p-3 bg-amber-100 rounded-lg">
+                        <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">写作天数</p>
+                        <p class="text-2xl font-semibold text-gray-800" id="writingDays">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white/70 backdrop-blur-md rounded-lg p-6 border border-gray-200">
+                <div class="flex items-center">
+                    <div class="p-3 bg-purple-100 rounded-lg">
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">完成作品</p>
+                        <p class="text-2xl font-semibold text-gray-800" id="completedBooks">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 作品网格 -->
+        <div id="booksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- 作品卡片将通过JavaScript动态生成 -->
+        </div>
+
+        <!-- 空状态 -->
+        <div id="emptyState" class="text-center py-16 hidden">
+            <svg class="mx-auto h-24 w-24 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+            </svg>
+            <h3 class="mt-4 text-lg font-medium text-gray-800">还没有作品</h3>
+            <p class="mt-2 text-gray-600">开始创建你的第一个作品吧</p>
+            <button class="mt-6 px-6 py-3 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors" onclick="document.getElementById('createBookBtn').click()">
+                创建新作品
+            </button>
+        </div>
+    </div>
+
+    <!-- 创建作品对话框 -->
+    <div id="createBookModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-96 max-w-md mx-4">
+            <h3 class="text-lg font-semibold mb-4">创建新作品</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">作品标题</label>
+                    <input type="text" id="bookTitleInput" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="输入作品标题">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">作品类型</label>
+                    <select id="bookTypeSelect" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <option value="novel">小说</option>
+                        <option value="essay">散文</option>
+                        <option value="poetry">诗歌</option>
+                        <option value="script">剧本</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">作品简介</label>
+                    <textarea id="bookDescriptionInput" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="简要描述你的作品..."></textarea>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-3 mt-6">
+                <button id="cancelCreateBtn" class="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors">取消</button>
+                <button id="confirmCreateBtn" class="px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors">创建</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 作品详情对话框 -->
+    <div id="bookDetailModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-start mb-4">
+                <h3 class="text-lg font-semibold" id="detailBookTitle">作品详情</h3>
+                <button id="closeDetailBtn" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="md:col-span-1">
+                    <div class="bg-gradient-to-br from-amber-100 to-orange-200 rounded-lg p-8 text-center">
+                        <svg class="w-16 h-16 mx-auto text-amber-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                        <div class="text-sm text-amber-700 font-medium" id="detailBookType">小说</div>
+                    </div>
+                </div>
+                
+                <div class="md:col-span-2 space-y-4">
+                    <div>
+                        <label class="text-sm font-medium text-gray-700">创建时间</label>
+                        <p class="text-gray-800" id="detailCreatedAt">-</p>
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium text-gray-700">最后更新</label>
+                        <p class="text-gray-800" id="detailUpdatedAt">-</p>
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium text-gray-700">字数统计</label>
+                        <p class="text-gray-800" id="detailWordCount">0 字</p>
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium text-gray-700">作品简介</label>
+                        <p class="text-gray-800" id="detailDescription">暂无描述</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex justify-end space-x-3 mt-6 pt-6 border-t border-gray-200">
+                <button id="editBookBtn" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">编辑作品</button>
+                <button id="openBookBtn" class="px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors">打开作品</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 浮动创建按钮 -->
+    <button id="floatingCreateBtn" class="floating-btn w-14 h-14 bg-amber-500 text-white rounded-full shadow-lg hover:bg-amber-600 transition-all duration-300 hover:scale-110 flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+        </svg>
+    </button>
+
+    <script>
+        // 作品库管理类
+        class LibraryManager {
+            constructor() {
+                this.books = this.loadBooks();
+                this.filteredBooks = [...this.books];
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.renderBooks();
+                this.updateStats();
+                this.initAnimations();
+            }
+
+            setupEventListeners() {
+                // 搜索功能
+                document.getElementById('searchInput').addEventListener('input', (e) => {
+                    this.searchBooks(e.target.value);
+                });
+
+                // 排序和筛选
+                document.getElementById('sortSelect').addEventListener('change', () => {
+                    this.sortAndFilterBooks();
+                });
+
+                document.getElementById('filterSelect').addEventListener('change', () => {
+                    this.sortAndFilterBooks();
+                });
+
+                // 创建作品
+                document.getElementById('createBookBtn').addEventListener('click', () => {
+                    this.showCreateModal();
+                });
+
+                document.getElementById('floatingCreateBtn').addEventListener('click', () => {
+                    this.showCreateModal();
+                });
+
+                document.getElementById('confirmCreateBtn').addEventListener('click', () => {
+                    this.createBook();
+                });
+
+                document.getElementById('cancelCreateBtn').addEventListener('click', () => {
+                    this.hideCreateModal();
+                });
+
+                // 作品详情
+                document.getElementById('closeDetailBtn').addEventListener('click', () => {
+                    this.hideDetailModal();
+                });
+
+                document.getElementById('openBookBtn').addEventListener('click', () => {
+                    this.openCurrentBook();
+                });
+
+                // 点击模态框外部关闭
+                document.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('fixed') && e.target.classList.contains('inset-0')) {
+                        this.hideAllModals();
+                    }
+                });
+            }
+
+            loadBooks() {
+                const saved = localStorage.getItem('storycraft-books');
+                if (saved) {
+                    try {
+                        return JSON.parse(saved);
+                    } catch (e) {
+                        console.error('加载作品数据失败:', e);
+                    }
+                }
+                
+                // 返回示例数据
+                return [
+                    {
+                        id: 'book1',
+                        title: '时光的河流',
+                        type: 'novel',
+                        description: '一个关于时间旅行的浪漫故事，探索过去与未来的交织。',
+                        wordCount: 15800,
+                        chapters: 12,
+                        createdAt: new Date('2024-01-15'),
+                        updatedAt: new Date('2024-03-10'),
+                        status: 'ongoing'
+                    },
+                    {
+                        id: 'book2',
+                        title: '城市夜景',
+                        type: 'essay',
+                        description: '现代都市生活的随笔集，记录城市中的点点滴滴。',
+                        wordCount: 5200,
+                        chapters: 8,
+                        createdAt: new Date('2024-02-01'),
+                        updatedAt: new Date('2024-03-08'),
+                        status: 'ongoing'
+                    },
+                    {
+                        id: 'book3',
+                        title: '春天的诗',
+                        type: 'poetry',
+                        description: '关于春天和希望的诗歌集。',
+                        wordCount: 1200,
+                        chapters: 15,
+                        createdAt: new Date('2024-02-20'),
+                        updatedAt: new Date('2024-03-05'),
+                        status: 'completed'
+                    }
+                ];
+            }
+
+            saveBooks() {
+                localStorage.setItem('storycraft-books', JSON.stringify(this.books));
+            }
+
+            renderBooks() {
+                const grid = document.getElementById('booksGrid');
+                const emptyState = document.getElementById('emptyState');
+
+                if (this.filteredBooks.length === 0) {
+                    grid.innerHTML = '';
+                    emptyState.classList.remove('hidden');
+                    return;
+                }
+
+                emptyState.classList.add('hidden');
+                grid.innerHTML = this.filteredBooks.map(book => this.createBookCard(book)).join('');
+
+                // 添加事件监听器
+                this.addBookCardListeners();
+            }
+
+            createBookCard(book) {
+                const typeLabels = {
+                    novel: '小说',
+                    essay: '散文',
+                    poetry: '诗歌',
+                    script: '剧本'
+                };
+
+                const typeColors = {
+                    novel: 'bg-blue-100 text-blue-700',
+                    essay: 'bg-green-100 text-green-700',
+                    poetry: 'bg-purple-100 text-purple-700',
+                    script: 'bg-orange-100 text-orange-700'
+                };
+
+                const statusLabels = {
+                    ongoing: '连载中',
+                    completed: '已完成',
+                    draft: '草稿'
+                };
+
+                return `
+                    <div class="book-card bg-white/70 backdrop-blur-md rounded-lg p-6 border border-gray-200 cursor-pointer" data-book-id="${book.id}">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="flex-1">
+                                <h3 class="serif font-semibold text-lg text-gray-800 mb-2 line-clamp-2">${book.title}</h3>
+                                <div class="flex items-center space-x-2 mb-3">
+                                    <span class="px-2 py-1 text-xs rounded-full ${typeColors[book.type]}">${typeLabels[book.type]}</span>
+                                    <span class="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-600">${statusLabels[book.status] || '草稿'}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-3">${book.description || '暂无描述'}</p>
+                        
+                        <div class="space-y-2 mb-4">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">字数</span>
+                                <span class="font-medium">${book.wordCount.toLocaleString()}</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">章节</span>
+                                <span class="font-medium">${book.chapters}</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">更新时间</span>
+                                <span class="font-medium">${this.formatDate(book.updatedAt)}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex space-x-2">
+                            <button class="flex-1 px-3 py-2 bg-amber-500 text-white text-sm rounded-lg hover:bg-amber-600 transition-colors open-book-btn" data-book-id="${book.id}">
+                                打开
+                            </button>
+                            <button class="px-3 py-2 border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 transition-colors detail-book-btn" data-book-id="${book.id}">
+                                详情
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            addBookCardListeners() {
+                // 打开作品按钮
+                document.querySelectorAll('.open-book-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const bookId = e.target.dataset.bookId;
+                        this.openBook(bookId);
+                    });
+                });
+
+                // 详情按钮
+                document.querySelectorAll('.detail-book-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const bookId = e.target.dataset.bookId;
+                        this.showBookDetail(bookId);
+                    });
+                });
+
+                // 卡片点击
+                document.querySelectorAll('.book-card').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        if (!e.target.closest('button')) {
+                            const bookId = card.dataset.bookId;
+                            this.showBookDetail(bookId);
+                        }
+                    });
+                });
+            }
+
+            searchBooks(query) {
+                if (!query.trim()) {
+                    this.filteredBooks = [...this.books];
+                } else {
+                    this.filteredBooks = this.books.filter(book => 
+                        book.title.toLowerCase().includes(query.toLowerCase()) ||
+                        book.description.toLowerCase().includes(query.toLowerCase())
+                    );
+                }
+                this.renderBooks();
+            }
+
+            sortAndFilterBooks() {
+                const sortBy = document.getElementById('sortSelect').value;
+                const filterBy = document.getElementById('filterSelect').value;
+
+                // 筛选
+                if (filterBy === 'all') {
+                    this.filteredBooks = [...this.books];
+                } else {
+                    this.filteredBooks = this.books.filter(book => book.type === filterBy);
+                }
+
+                // 排序
+                this.filteredBooks.sort((a, b) => {
+                    switch(sortBy) {
+                        case 'updated':
+                            return new Date(b.updatedAt) - new Date(a.updatedAt);
+                        case 'created':
+                            return new Date(b.createdAt) - new Date(a.createdAt);
+                        case 'title':
+                            return a.title.localeCompare(b.title);
+                        case 'words':
+                            return b.wordCount - a.wordCount;
+                        default:
+                            return 0;
+                    }
+                });
+
+                this.renderBooks();
+            }
+
+            showCreateModal() {
+                document.getElementById('createBookModal').classList.remove('hidden');
+                document.getElementById('createBookModal').classList.add('flex');
+                document.getElementById('bookTitleInput').focus();
+            }
+
+            hideCreateModal() {
+                document.getElementById('createBookModal').classList.add('hidden');
+                document.getElementById('createBookModal').classList.remove('flex');
+                this.clearCreateForm();
+            }
+
+            clearCreateForm() {
+                document.getElementById('bookTitleInput').value = '';
+                document.getElementById('bookTypeSelect').value = 'novel';
+                document.getElementById('bookDescriptionInput').value = '';
+            }
+
+            createBook() {
+                const title = document.getElementById('bookTitleInput').value.trim();
+                const type = document.getElementById('bookTypeSelect').value;
+                const description = document.getElementById('bookDescriptionInput').value.trim();
+
+                if (!title) {
+                    alert('请输入作品标题');
+                    return;
+                }
+
+                const newBook = {
+                    id: 'book_' + Date.now(),
+                    title,
+                    type,
+                    description,
+                    wordCount: 0,
+                    chapters: 1,
+                    createdAt: new Date(),
+                    updatedAt: new Date(),
+                    status: 'draft'
+                };
+
+                this.books.unshift(newBook);
+                this.saveBooks();
+                this.sortAndFilterBooks();
+                this.updateStats();
+                this.hideCreateModal();
+                this.showNotification('作品创建成功', 'success');
+            }
+
+            showBookDetail(bookId) {
+                const book = this.books.find(b => b.id === bookId);
+                if (!book) return;
+
+                const typeLabels = {
+                    novel: '小说',
+                    essay: '散文',
+                    poetry: '诗歌',
+                    script: '剧本'
+                };
+
+                document.getElementById('detailBookTitle').textContent = book.title;
+                document.getElementById('detailBookType').textContent = typeLabels[book.type];
+                document.getElementById('detailCreatedAt').textContent = this.formatDateTime(book.createdAt);
+                document.getElementById('detailUpdatedAt').textContent = this.formatDateTime(book.updatedAt);
+                document.getElementById('detailWordCount').textContent = `${book.wordCount.toLocaleString()} 字`;
+                document.getElementById('detailDescription').textContent = book.description || '暂无描述';
+
+                // 存储当前作品ID
+                this.currentBookId = bookId;
+
+                document.getElementById('bookDetailModal').classList.remove('hidden');
+                document.getElementById('bookDetailModal').classList.add('flex');
+            }
+
+            hideDetailModal() {
+                document.getElementById('bookDetailModal').classList.add('hidden');
+                document.getElementById('bookDetailModal').classList.remove('flex');
+                this.currentBookId = null;
+            }
+
+            openBook(bookId) {
+                // 将选中的作品设置为主页面的当前作品
+                localStorage.setItem('storycraft-current-book', bookId);
+                window.location.href = 'index.html';
+            }
+
+            openCurrentBook() {
+                if (this.currentBookId) {
+                    this.openBook(this.currentBookId);
+                }
+            }
+
+            updateStats() {
+                const totalBooks = this.books.length;
+                const totalWords = this.books.reduce((sum, book) => sum + book.wordCount, 0);
+                const completedBooks = this.books.filter(book => book.status === 'completed').length;
+                const writingDays = this.calculateWritingDays();
+
+                document.getElementById('totalBooks').textContent = totalBooks;
+                document.getElementById('totalWords').textContent = totalWords.toLocaleString();
+                document.getElementById('completedBooks').textContent = completedBooks;
+                document.getElementById('writingDays').textContent = writingDays;
+            }
+
+            calculateWritingDays() {
+                if (this.books.length === 0) return 0;
+                
+                const dates = this.books.map(book => 
+                    new Date(book.createdAt).toDateString()
+                );
+                
+                return new Set(dates).size;
+            }
+
+            formatDate(date) {
+                return new Date(date).toLocaleDateString('zh-CN');
+            }
+
+            formatDateTime(date) {
+                return new Date(date).toLocaleString('zh-CN');
+            }
+
+            hideAllModals() {
+                this.hideCreateModal();
+                this.hideDetailModal();
+            }
+
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `fixed top-20 right-4 px-4 py-2 rounded-lg text-white z-50 transform translate-x-full transition-transform duration-300`;
+                
+                switch(type) {
+                    case 'success':
+                        notification.classList.add('bg-green-500');
+                        break;
+                    case 'warning':
+                        notification.classList.add('bg-yellow-500');
+                        break;
+                    case 'error':
+                        notification.classList.add('bg-red-500');
+                        break;
+                    default:
+                        notification.classList.add('bg-blue-500');
+                }
+                
+                notification.textContent = message;
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.classList.remove('translate-x-full');
+                }, 100);
+                
+                setTimeout(() => {
+                    notification.classList.add('translate-x-full');
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 300);
+                }, 3000);
+            }
+
+            initAnimations() {
+                anime({
+                    targets: '.book-card',
+                    translateY: [20, 0],
+                    opacity: [0, 1],
+                    delay: anime.stagger(100),
+                    duration: 600,
+                    easing: 'easeOutQuart'
+                });
+
+                anime({
+                    targets: '.stats-card',
+                    scale: [0.8, 1],
+                    opacity: [0, 1],
+                    delay: anime.stagger(100),
+                    duration: 800,
+                    easing: 'easeOutElastic(1, .8)'
+                });
+            }
+        }
+
+        // 初始化作品库管理器
+        document.addEventListener('DOMContentLoaded', () => {
+            window.libraryManager = new LibraryManager();
+        });
+    </script>
+</body>
+</html>

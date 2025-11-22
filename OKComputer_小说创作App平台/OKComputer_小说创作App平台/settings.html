@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设置 - StoryCraft</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .serif { font-family: 'Noto Serif SC', serif; }
+        
+        .aurora-bg {
+            background: linear-gradient(-45deg, #f5f7fa, #c3cfe2, #e2e8f0, #cbd5e0);
+            background-size: 400% 400%;
+            animation: aurora 15s ease infinite;
+        }
+        
+        @keyframes aurora {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .setting-card {
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .setting-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #ED8936;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+    </style>
+</head>
+<body class="aurora-bg min-h-screen">
+    <!-- 顶部导航栏 -->
+    <nav class="bg-white/80 backdrop-blur-md border-b border-gray-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="serif text-2xl font-bold text-gray-800">StoryCraft</a>
+                    <div class="hidden md:block text-sm text-gray-600">设置</div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="text-gray-600 hover:text-gray-800 transition-colors">写作</a>
+                    <a href="library.html" class="text-gray-600 hover:text-gray-800 transition-colors">作品库</a>
+                    <a href="settings.html" class="text-amber-600 font-medium">设置</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容区域 -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- 页面标题 -->
+        <div class="mb-8">
+            <h1 class="serif text-3xl font-bold text-gray-800 mb-2">设置中心</h1>
+            <p class="text-gray-600">个性化你的写作体验</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- 左侧菜单 -->
+            <div class="lg:col-span-1">
+                <div class="bg-white/70 backdrop-blur-md rounded-lg p-4 border border-gray-200 sticky top-24">
+                    <nav class="space-y-2">
+                        <button class="settings-menu-item w-full text-left px-3 py-2 rounded-lg bg-amber-50 text-amber-700 border border-amber-200" data-section="general">
+                            <span class="flex items-center">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                                通用设置
+                            </span>
+                        </button>
+                        
+                        <button class="settings-menu-item w-full text-left px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors" data-section="editor">
+                            <span class="flex items-center">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
+                                编辑器
+                            </span>
+                        </button>
+                        
+                        <button class="settings-menu-item w-full text-left px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors" data-section="export">
+                            <span class="flex items-center">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                导出设置
+                            </span>
+                        </button>
+                        
+                        <button class="settings-menu-item w-full text-left px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors" data-section="backup">
+                            <span class="flex items-center">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"></path>
+                                </svg>
+                                数据管理
+                            </span>
+                        </button>
+                        
+                        <button class="settings-menu-item w-full text-left px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors" data-section="about">
+                            <span class="flex items-center">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                关于
+                            </span>
+                        </button>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- 右侧内容区域 -->
+            <div class="lg:col-span-3">
+                <!-- 通用设置 -->
+                <div id="general-section" class="settings-section">
+                    <div class="setting-card bg-white/70 backdrop-blur-md rounded-lg p-6 border border-gray-200 mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">界面设置</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-medium text-gray-800">深色模式</h4>
+                                    <p class="text-sm text-gray-600">使用深色主题保护眼睛</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="darkModeToggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-medium text-gray-800">专注模式</h4>
+                                    <p class="text-sm text-gray-600">隐藏干扰元素，专注写作</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="focusModeToggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-medium text-gray-800">自动保存</h4>
+                                    <p class="text-sm text-gray-600">定期自动保存写作内容</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="autoSaveToggle" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="setting-card bg-white/70 backdrop-blur-md rounded-lg p-6 border border-gray-200 mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">写作目标</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">每日目标字数</label>
+                                <div class="flex items-center space-x-4">
+                                    <input type="range" id="dailyGoalSlider" min="100" max="5000" step="100" value="1000" class="flex-1">
+                                    <span id="dailyGoalValue" class="text-lg font-semibold text-amber-600 min-w-[80px]">1000 字</span>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">提醒时间</label>
+                                <select id="reminderTime" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    <option value="none">不提醒</option>
+                                    <option value="09:00">上午 9:00</option>
+                                    <option value="14:00">下午 2:00</option>
+                                    <option value="18:00">晚上 6:00</option>
+                                    <option value="20:00">晚上 8:00</option>
+                                    <option value="21:00">晚上 9:00</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 编辑器设置 -->
+                <div id="editor-section" class="settings-section hidden">
+                    <div class="setting-card bg-white/70 backdrop-blur-md rounded-lg p-6 border border-gray-200 mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">编辑器外观</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">默认字体大小</label>
+                                <select id="defaultFontSize" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    <option value="14">14px</option>
+                                    <option value="16" selected>16px</option>
+                                    <option value="18">18px</option>
+                                    <option value="20">20px</option>
+                                    <option value="22">22px</option>
+                                    <option value="24">24px</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">默认行间距</label>
+                                <select id="defaultLineHeight" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    <option value="1.5">1.5 倍</option>
+                                    <option value="1.8" selected>1.8 倍</option>
+                                    <option value="2">2 倍</option>
+                                    <option value="2.5">2.5 倍</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">编辑器宽度</label>
+                                <select id="editorWidth" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    <option value="narrow">窄屏 (600px)</option>
+                                    <option value="normal" selected>标准 (800px)</option>
+                                    <option value="wide">宽屏 (1000px)</option>
+                                    <option value="full">全宽</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="setting-card bg-white/70 backdrop-blur-md rounded-lg p-6 border border-gray-200 mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">写作辅助</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-medium text-gray-800">语法检查</h4>
+                                    <p class="text-sm text-gray-600">实时检查语法错误</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="grammarCheckToggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-medium text-gray-800">同义词推荐</h4>
+                                    <p class="text-sm text-gray-600">选中词语时显示同义词</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="synonymToggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-medium text-gray-800">字数统计</h4>
+                                    <p class="text-sm text-gray-600">显示实时字数统计</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="wordCountToggle" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 导出设置 -->
+                <div id="export-section" class="settings-section hidden">
+                    <div class="setting-card bg-white/70 backdrop-blur-md rounded-lg p-6 border border-gray-200 mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">默认导出格式</h3>
+                        
+                        <div class="space-y-3">
+                            <label class="flex items-center">
+                                <input type="radio" name="defaultExportFormat" value="pdf" class="mr-3">
+                                <span>PDF 文档</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="defaultExportFormat" value="word" class="mr-3">
+                                <span>Word 文档</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="defaultExportFormat" value="txt" class="mr-3">
+                                <span>纯文本</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="defaultExportFormat" value="markdown" class="mr-3" checked>
+                                <span>Markdown</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="setting-card bg-white/70 backdrop-blur-md rounded-lg p-6 border border-gray-200 mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">导出样式</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">默认字体</label>
+                                <select id="exportFont" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    <option value="noto-serif">思源宋体</option>
+                                    <option value="noto-sans">思源黑体</option>
+                                    <option value="songti">宋体</option>
+                                    <option value="simhei">黑体</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">页面边距</label>
+                                <select id="exportMargin" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    <option value="narrow">窄边距</option>
+                                    <option value="normal" selected>标准边距</option>
+                                    <option value="wide">宽边距</option>
+                                </select>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-medium text-gray-800">包含章节标题</h4>
+                                    <p class="text-sm text-gray-600">导出时包含章节信息</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="includeChaptersToggle" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-medium text-gray-800">首行缩进</h4>
+                                    <p class="text-sm text-gray-600">段落首行缩进两个字符</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="indentToggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 数据管理 -->
+                <div id="backup-section" class="settings-section hidden">
+                    <div class="setting-card bg-white/70 backdrop-blur-md rounded-lg p-6 border border-gray-200 mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">数据备份</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
+                                <div>
+                                    <h4 class="font-medium text-blue-800">自动备份</h4>
+                                    <p class="text-sm text-blue-600">定期备份你的写作数据</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="autoBackupToggle" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <button id="exportDataBtn" class="px-4 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                                    <span class="flex items-center justify-center">
+                                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"></path>
+                                        </svg>
+                                        导出数据
+                                    </span>
+                                </button>
+                                
+                                <button id="importDataBtn" class="px-4 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                                    <span class="flex items-center justify-center">
+                                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                        </svg>
+                                        导入数据
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="setting-card bg-white/70 backdrop-blur-md rounded-lg p-6 border border-gray-200 mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">存储统计</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">已用存储空间</span>
+                                <span id="storageUsed" class="font-medium">2.3 MB</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-amber-500 h-2 rounded-full" style="width: 15%"></div>
+                            </div>
+                            <div class="text-sm text-gray-500">约 15% 的本地存储空间已使用</div>
+                        </div>
+                        
+                        <div class="mt-6 pt-6 border-t border-gray-200">
+                            <button id="clearCacheBtn" class="px-4 py-2 text-red-600 border border-red-300 rounded-lg hover:bg-red-50 transition-colors">
+                                清除缓存
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 关于页面 -->
+                <div id="about-section" class="settings-section hidden">
+                    <div class="setting-card bg-white/70 backdrop-blur-md rounded-lg p-6 border border-gray-200 mb-6">
+                        <div class="text-center mb-6">
+                            <div class="w-20 h-20 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                                </svg>
+                            </div>
+                            <h2 class="serif text-2xl font-bold text-gray-800">StoryCraft</h2>
+                            <p class="text-gray-600 mt-2">专业小说创作平台</p>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">版本</span>
+                                <span class="font-medium">v1.0.0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">构建时间</span>
+                                <span class="font-medium">2024-03-15</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">授权</span>
+                                <span class="font-medium">免费使用</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 pt-6 border-t border-gray-200">
+                            <h4 class="font-medium text-gray-800 mb-3">功能特性</h4>
+                            <ul class="space-y-2 text-sm text-gray-600">
+                                <li class="flex items-center">
+                                    <svg class="w-4 h-4 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    智能自动排版
+                                </li>
+                                <li class="flex items-center">
+                                    <svg class="w-4 h-4 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    多格式导出支持
+                                </li>
+                                <li class="flex items-center">
+                                    <svg class="w-4 h-4 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    实时字数统计
+                                </li>
+                                <li class="flex items-center">
+                                    <svg class="w-4 h-4 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    章节管理功能
+                                </li>
+                                <li class="flex items-center">
+                                    <svg class="w-4 h-4 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    写作目标追踪
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="importFileInput" accept=".json" style="display: none;">
+
+    <script>
+        class SettingsManager {
+            constructor() {
+                this.settings = this.loadSettings();
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.loadSettingsUI();
+                this.initAnimations();
+            }
+
+            loadSettings() {
+                const saved = localStorage.getItem('storycraft-settings');
+                if (saved) {
+                    try {
+                        return JSON.parse(saved);
+                    } catch (e) {
+                        console.error('加载设置失败:', e);
+                    }
+                }
+                
+                return {
+                    // 通用设置
+                    darkMode: false,
+                    focusMode: false,
+                    autoSave: true,
+                    dailyGoal: 1000,
+                    reminderTime: 'none',
+                    
+                    // 编辑器设置
+                    defaultFontSize: 16,
+                    defaultLineHeight: 1.8,
+                    editorWidth: 'normal',
+                    grammarCheck: false,
+                    synonym: false,
+                    wordCount: true,
+                    
+                    // 导出设置
+                    defaultExportFormat: 'markdown',
+                    exportFont: 'noto-serif',
+                    exportMargin: 'normal',
+                    includeChapters: true,
+                    indent: false,
+                    
+                    // 数据管理
+                    autoBackup: true
+                };
+            }
+
+            saveSettings() {
+                localStorage.setItem('storycraft-settings', JSON.stringify(this.settings));
+            }
+
+            setupEventListeners() {
+                // 菜单切换
+                document.querySelectorAll('.settings-menu-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        const section = e.currentTarget.dataset.section;
+                        this.switchSection(section);
+                    });
+                });
+
+                // 通用设置
+                document.getElementById('darkModeToggle').addEventListener('change', (e) => {
+                    this.settings.darkMode = e.target.checked;
+                    this.saveSettings();
+                    this.applyDarkMode();
+                });
+
+                document.getElementById('focusModeToggle').addEventListener('change', (e) => {
+                    this.settings.focusMode = e.target.checked;
+                    this.saveSettings();
+                });
+
+                document.getElementById('autoSaveToggle').addEventListener('change', (e) => {
+                    this.settings.autoSave = e.target.checked;
+                    this.saveSettings();
+                });
+
+                document.getElementById('dailyGoalSlider').addEventListener('input', (e) => {
+                    const value = e.target.value;
+                    this.settings.dailyGoal = parseInt(value);
+                    document.getElementById('dailyGoalValue').textContent = `${value} 字`;
+                    this.saveSettings();
+                });
+
+                document.getElementById('reminderTime').addEventListener('change', (e) => {
+                    this.settings.reminderTime = e.target.value;
+                    this.saveSettings();
+                });
+
+                // 编辑器设置
+                document.getElementById('defaultFontSize').addEventListener('change', (e) => {
+                    this.settings.defaultFontSize = parseInt(e.target.value);
+                    this.saveSettings();
+                });
+
+                document.getElementById('defaultLineHeight').addEventListener('change', (e) => {
+                    this.settings.defaultLineHeight = parseFloat(e.target.value);
+                    this.saveSettings();
+                });
+
+                document.getElementById('editorWidth').addEventListener('change', (e) => {
+                    this.settings.editorWidth = e.target.value;
+                    this.saveSettings();
+                });
+
+                document.getElementById('grammarCheckToggle').addEventListener('change', (e) => {
+                    this.settings.grammarCheck = e.target.checked;
+                    this.saveSettings();
+                });
+
+                document.getElementById('synonymToggle').addEventListener('change', (e) => {
+                    this.settings.synonym = e.target.checked;
+                    this.saveSettings();
+                });
+
+                document.getElementById('wordCountToggle').addEventListener('change', (e) => {
+                    this.settings.wordCount = e.target.checked;
+                    this.saveSettings();
+                });
+
+                // 导出设置
+                document.querySelectorAll('input[name="defaultExportFormat"]').forEach(radio => {
+                    radio.addEventListener('change', (e) => {
+                        if (e.target.checked) {
+                            this.settings.defaultExportFormat = e.target.value;
+                            this.saveSettings();
+                        }
+                    });
+                });
+
+                document.getElementById('exportFont').addEventListener('change', (e) => {
+                    this.settings.exportFont = e.target.value;
+                    this.saveSettings();
+                });
+
+                document.getElementById('exportMargin').addEventListener('change', (e) => {
+                    this.settings.exportMargin = e.target.value;
+                    this.saveSettings();
+                });
+
+                document.getElementById('includeChaptersToggle').addEventListener('change', (e) => {
+                    this.settings.includeChapters = e.target.checked;
+                    this.saveSettings();
+                });
+
+                document.getElementById('indentToggle').addEventListener('change', (e) => {
+                    this.settings.indent = e.target.checked;
+                    this.saveSettings();
+                });
+
+                // 数据管理
+                document.getElementById('autoBackupToggle').addEventListener('change', (e) => {
+                    this.settings.autoBackup = e.target.checked;
+                    this.saveSettings();
+                });
+
+                document.getElementById('exportDataBtn').addEventListener('click', () => {
+                    this.exportData();
+                });
+
+                document.getElementById('importDataBtn').addEventListener('click', () => {
+                    document.getElementById('importFileInput').click();
+                });
+
+                document.getElementById('importFileInput').addEventListener('change', (e) => {
+                    this.importData(e.target.files[0]);
+                });
+
+                document.getElementById('clearCacheBtn').addEventListener('click', () => {
+                    this.clearCache();
+                });
+            }
+
+            loadSettingsUI() {
+                // 加载通用设置
+                document.getElementById('darkModeToggle').checked = this.settings.darkMode;
+                document.getElementById('focusModeToggle').checked = this.settings.focusMode;
+                document.getElementById('autoSaveToggle').checked = this.settings.autoSave;
+                document.getElementById('dailyGoalSlider').value = this.settings.dailyGoal;
+                document.getElementById('dailyGoalValue').textContent = `${this.settings.dailyGoal} 字`;
+                document.getElementById('reminderTime').value = this.settings.reminderTime;
+
+                // 加载编辑器设置
+                document.getElementById('defaultFontSize').value = this.settings.defaultFontSize;
+                document.getElementById('defaultLineHeight').value = this.settings.defaultLineHeight;
+                document.getElementById('editorWidth').value = this.settings.editorWidth;
+                document.getElementById('grammarCheckToggle').checked = this.settings.grammarCheck;
+                document.getElementById('synonymToggle').checked = this.settings.synonym;
+                document.getElementById('wordCountToggle').checked = this.settings.wordCount;
+
+                // 加载导出设置
+                document.querySelector(`input[name="defaultExportFormat"][value="${this.settings.defaultExportFormat}"]`).checked = true;
+                document.getElementById('exportFont').value = this.settings.exportFont;
+                document.getElementById('exportMargin').value = this.settings.exportMargin;
+                document.getElementById('includeChaptersToggle').checked = this.settings.includeChapters;
+                document.getElementById('indentToggle').checked = this.settings.indent;
+
+                // 加载数据管理设置
+                document.getElementById('autoBackupToggle').checked = this.settings.autoBackup;
+
+                // 应用深色模式
+                this.applyDarkMode();
+            }
+
+            switchSection(section) {
+                // 隐藏所有部分
+                document.querySelectorAll('.settings-section').forEach(section => {
+                    section.classList.add('hidden');
+                });
+
+                // 显示选中的部分
+                document.getElementById(`${section}-section`).classList.remove('hidden');
+
+                // 更新菜单样式
+                document.querySelectorAll('.settings-menu-item').forEach(item => {
+                    item.classList.remove('bg-amber-50', 'text-amber-700', 'border', 'border-amber-200');
+                    item.classList.add('text-gray-600');
+                });
+
+                const activeItem = document.querySelector(`[data-section="${section}"]`);
+                activeItem.classList.remove('text-gray-600');
+                activeItem.classList.add('bg-amber-50', 'text-amber-700', 'border', 'border-amber-200');
+            }
+
+            applyDarkMode() {
+                if (this.settings.darkMode) {
+                    document.body.classList.add('dark');
+                } else {
+                    document.body.classList.remove('dark');
+                }
+            }
+
+            exportData() {
+                const data = {
+                    settings: this.settings,
+                    books: JSON.parse(localStorage.getItem('storycraft-books') || '[]'),
+                    currentData: JSON.parse(localStorage.getItem('storycraft-data') || '{}'),
+                    exportDate: new Date().toISOString()
+                };
+
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `storycraft-backup-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                this.showNotification('数据导出成功', 'success');
+            }
+
+            importData(file) {
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        
+                        if (data.settings) {
+                            this.settings = { ...this.settings, ...data.settings };
+                            this.saveSettings();
+                            this.loadSettingsUI();
+                        }
+                        
+                        if (data.books) {
+                            localStorage.setItem('storycraft-books', JSON.stringify(data.books));
+                        }
+                        
+                        if (data.currentData) {
+                            localStorage.setItem('storycraft-data', JSON.stringify(data.currentData));
+                        }
+                        
+                        this.showNotification('数据导入成功', 'success');
+                    } catch (error) {
+                        this.showNotification('数据导入失败，文件格式错误', 'error');
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            clearCache() {
+                if (confirm('确定要清除所有缓存数据吗？这将删除所有本地存储的写作数据，建议先备份。')) {
+                    const keys = Object.keys(localStorage);
+                    keys.forEach(key => {
+                        if (key.startsWith('storycraft-')) {
+                            localStorage.removeItem(key);
+                        }
+                    });
+                    
+                    this.showNotification('缓存已清除', 'success');
+                    this.updateStorageStats();
+                }
+            }
+
+            updateStorageStats() {
+                let totalSize = 0;
+                for (let key in localStorage) {
+                    if (key.startsWith('storycraft-')) {
+                        totalSize += localStorage[key].length;
+                    }
+                }
+                
+                const sizeInMB = (totalSize / (1024 * 1024)).toFixed(1);
+                document.getElementById('storageUsed').textContent = `${sizeInMB} MB`;
+            }
+
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `fixed top-20 right-4 px-4 py-2 rounded-lg text-white z-50 transform translate-x-full transition-transform duration-300`;
+                
+                switch(type) {
+                    case 'success':
+                        notification.classList.add('bg-green-500');
+                        break;
+                    case 'warning':
+                        notification.classList.add('bg-yellow-500');
+                        break;
+                    case 'error':
+                        notification.classList.add('bg-red-500');
+                        break;
+                    default:
+                        notification.classList.add('bg-blue-500');
+                }
+                
+                notification.textContent = message;
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.classList.remove('translate-x-full');
+                }, 100);
+                
+                setTimeout(() => {
+                    notification.classList.add('translate-x-full');
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 300);
+                }, 3000);
+            }
+
+            initAnimations() {
+                anime({
+                    targets: '.setting-card',
+                    translateY: [20, 0],
+                    opacity: [0, 1],
+                    delay: anime.stagger(100),
+                    duration: 600,
+                    easing: 'easeOutQuart'
+                });
+
+                // 初始化存储统计
+                this.updateStorageStats();
+            }
+        }
+
+        // 初始化设置管理器
+        document.addEventListener('DOMContentLoaded', () => {
+            window.settingsManager = new SettingsManager();
+        });
+    </script>
+</body>
+</html>
